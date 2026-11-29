@@ -1,26 +1,15 @@
 {
-  "id": "./",
-  "name": "UPNEXT \u2014 ECOROAD EC10",
-  "short_name": "UPNEXT",
-  "description": "A minimal 3D product showroom.",
-  "lang": "en",
+  "name": "UPNEXT \u2014 Payday",
+  "short_name": "Payday",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#090a0b",
-  "theme_color": "#090a0b",
+  "background_color": "#090a0c",
+  "theme_color": "#090a0c",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]

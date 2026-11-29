@@ -1,55 +1,47 @@
 <!doctype html>
 <html lang="nl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#08090a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="UPNEXT" />
-  <meta name="description" content="UPNEXT — Ecoroad EC10, presented in 3D." />
-  <title>UPNEXT — ECOROAD EC10</title>
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="icons/icon-192.png" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-  </script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0c"><meta name="description" content="UPNEXT — Your next moment.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+<title>UPNEXT — Payment</title>
 </head>
 <body>
-  <main class="showroom">
-    <header class="topbar">
-      <a class="wordmark" href="./" aria-label="UPNEXT">UPNEXT<span>®</span></a>
-      <div class="edition">OBJECT No. 001 <i></i> MOBILITY</div>
-      <button class="install" id="installBtn" hidden>INSTALL APP <span>↗</span></button>
-    </header>
-
-    <section class="stage" aria-label="Interactieve 3D-presentatie van de Ecoroad EC10">
-      <div class="stage-meta"><span>ECOROAD</span><span>EC10 / BLACK</span></div>
-      <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-      <div id="viewer" class="viewer">
-        <div class="loading" id="loading"><span class="loader"></span><span>PREPARING OBJECT</span></div>
-        <div class="fallback" id="fallback" hidden>3D-viewer kon niet laden. Open UPNEXT met internetverbinding.</div>
+<header><a class="logo">UPNEXT<span>.</span></a><span class="tag">PERSONAL COUNTDOWN</span></header>
+<main>
+  <div class="eyebrow">YOUR NEXT MOMENT</div>
+  <div class="hero">
+    <div class="copy">
+      <div class="type">✳ &nbsp; WORK PAYMENT</div>
+      <h1>Payday<span>.</span></h1>
+      <p class="subtitle">Your work. Your reward.</p>
+      <div class="countdown" aria-live="polite">
+        <div><strong id="days">00</strong><small>DAYS</small></div>
+        <i></i><div><strong id="hours">00</strong><small>HOURS</small></div>
+        <i></i><div><strong id="minutes">00</strong><small>MINUTES</small></div>
+        <i></i><div><strong id="seconds">00</strong><small>SECONDS</small></div>
       </div>
-      <div class="stage-bottom"><span class="drag-icon">↔</span><span>DRAG TO ROTATE</span><span class="stage-line"></span><span>360°</span></div>
-      <button class="reset-view" id="resetView" aria-label="Reset 3D-weergave" title="Reset view">↺</button>
-    </section>
-
-    <footer class="product-footer">
-      <div class="product-index">UPNEXT <span>/</span> 001</div>
-      <div class="product-name"><h1>ECOROAD <span>EC10</span></h1><p>THE NEXT RIDE.</p></div>
-      <div class="footer-mark">PERSONAL<br>COLLECTION</div>
-    </footer>
-  </main>
-  <script type="module" src="app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    let installPrompt;
-    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; const b=document.getElementById('installBtn'); b.hidden=false; b.addEventListener('click', async()=>{installPrompt.prompt(); await installPrompt.userChoice; installPrompt=null; b.hidden=true;},{once:true}); });
-  </script>
-</body>
-</html>
+      <div class="date" id="dateLabel">31 JANUARI 2027</div>
+    </div>
+    <div class="orb" aria-hidden="true"><div class="coin">€</div></div>
+  </div>
+  <div class="bottom">
+    <span>ONE THING TO LOOK FORWARD TO.</span>
+    <button id="edit">EDIT DATE ↗</button>
+  </div>
+</main>
+<dialog id="dialog">
+  <form id="form">
+    <button type="button" class="x" id="close">×</button>
+    <div class="eyebrow">COUNTDOWN SETTINGS</div>
+    <h2>Set your<br><em>payday.</em></h2>
+    <label for="date">PAYMENT DATE</label>
+    <input id="date" type="date" value="2027-01-31" required>
+    <label for="time">EXPECTED TIME <span>OPTIONAL</span></label>
+    <input id="time" type="time" value="12:00">
+    <button class="save" type="submit">Save date <b>↗</b></button>
+  </form>
+</dialog>
+<footer><span>UPNEXT.</span><span>MADE FOR THE WAIT.</span></footer>
+<script src="app.js"></script>
+</body></html>
