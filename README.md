@@ -1,34 +1,22 @@
-# UPNEXT — Personal Collection
+# UPNEXT — ECOROAD EC10
 
-A dark, editorial wishlist / personal product showroom. Built with plain HTML, CSS and JavaScript; no build step or framework required.
+Een minimalistische, installeerbare 3D-showroom voor de Ecoroad EC10.
 
-## Run locally
+## Wat je ziet
+- Eén product, zonder extra wishlist-informatie of drukke kaarten.
+- Een interactieve 3D-reconstructie van een zwarte elektrische step.
+- Sleep met je vinger of muis om rond de step te draaien.
+- Scroll/pinch om in en uit te zoomen.
+- Automatische, subtiele rotatie; tik/sleep om zelf te bedienen.
+- Installeerbaar als PWA op Android via Chrome.
 
-Open `index.html` in a browser. Product data is saved in that browser using `localStorage`.
-
-## Publish with GitHub Pages
-
-1. Create a GitHub repository (for example `upnext`).
-2. Upload **all files and folders** in this project, keeping the folder structure (`icons/`, `manifest.webmanifest`, `sw.js`, etc.).
+## Publiceren via GitHub Pages
+1. Maak een GitHub-repository, bijvoorbeeld `upnext`.
+2. Upload **de inhoud van deze map** naar de root van de repository (dus `index.html` moet direct in de root staan).
 3. Open **Settings → Pages**.
-4. Choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-5. Open the HTTPS URL GitHub Pages gives you.
+4. Kies **Deploy from a branch**, branch `main`, folder `/ (root)` en Save.
+5. Open de gepubliceerde HTTPS-link in Chrome op Android.
+6. Kies **Install app** in UPNEXT of Chrome-menu → **Install app / Add to Home screen**.
 
-## Install on your phone
-
-- **Android / Chrome:** open the GitHub Pages HTTPS address. Use the **Install app** button when Chrome offers installation, or Chrome menu → Install app / Add to Home screen.
-- **iPhone / Safari:** open the site, tap Share, then **Add to Home Screen**.
-
-The site must be hosted over HTTPS for service workers and normal PWA installation. GitHub Pages provides HTTPS. The service worker caches the app shell for offline reopening; externally hosted product photos still need an internet connection.
-
-## Included features
-
-- Responsive editorial product presentation, featuring the Ecoroad EC10.
-- Add, edit and remove products; category, price, image URL, store URL and notes.
-- Wishlist / saving / owned states, savings progress, filters and sorting.
-- Local browser storage.
-- PWA manifest, app icons, install prompt and offline app shell.
-
-## Ecoroad EC10 reference
-
-The initial EC10 entry uses the EU product image and product page. Specs shown in the hero are based on the EU product listing: 750W rated motor, up to 56 km claimed range, 40 km/h listed top speed and 10-inch pneumatic tyres. Price can change; check the linked store page for the current price and local road rules before purchase.
+## 3D-notitie
+De step is een handgemaakte, gestileerde 3D-reconstructie op basis van de zichtbare EC10-vorm en gepubliceerde productafmetingen. Het is geen officieel ECOROAD CAD/GLB-model, dus kleine details kunnen afwijken. De 3D-engine (Three.js) wordt vanaf jsDelivr geladen; een internetverbinding is nodig om de 3D-weergave te starten.

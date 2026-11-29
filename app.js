@@ -1,70 +1,115 @@
-const STORAGE_KEY = 'upnext.collection.v1';
-const starterItems = [
-  {id:'sample-ec10',name:'Ecoroad EC10',price:369.99,category:'Mobility',image:'https://eu.ecoroad.com/cdn/shop/files/EC10.png?v=1790671687&width=2000',url:'https://eu.ecoroad.com/nl/products/ec10-elektrische-scooter',description:'A considered ride. 750W power, up to 56 km range and dual suspension.',status:'wanted',saved:0,featured:true},
-  {id:'sample-headphones',name:'Studio headphones',price:249,category:'Technology',image:'',url:'',description:'A quieter way to get lost in the details.',status:'saving',saved:85,featured:true},
-  {id:'sample-watch',name:'Everyday timepiece',price:590,category:'Design',image:'',url:'',description:'Something considered, made to last.',status:'wanted',saved:0,featured:true}
-];
-let items = loadItems();
-let currentFilter = 'all';
-const $ = id => document.getElementById(id);
-const money = value => new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(Number(value)||0);
-function loadItems(){try{const stored=localStorage.getItem(STORAGE_KEY);const list=stored?JSON.parse(stored):starterItems.map(x=>({...x}));return list.map(item=>item.id==='sample-ec10'&&!item.image?{...item,image:'https://eu.ecoroad.com/cdn/shop/files/EC10.png?v=1790671687&width=2000',url:'https://eu.ecoroad.com/nl/products/ec10-elektrische-scooter'}:item);}catch{return starterItems.map(x=>({...x}));}}
-function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(items));}
-function escapeHTML(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function statusLabel(status){return status==='saving'?'Saving':status==='owned'?'Owned':'On my list';}
-function render(){
-  const filtered=items.filter(item=>currentFilter==='all'||item.status===currentFilter);
-  const sort=$('sortSelect').value;
-  if(sort==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));
-  if(sort==='price-low')filtered.sort((a,b)=>a.price-b.price);
-  if(sort==='price-high')filtered.sort((a,b)=>b.price-a.price);
-  $('itemCount').textContent=String(filtered.length).padStart(2,'0');
-  $('allCount').textContent=String(items.length).padStart(2,'0');
-  $('emptyState').classList.toggle('hidden',filtered.length!==0);
-  $('productList').innerHTML=filtered.map((item,index)=>{
-    const progress=item.price>0?Math.min(100,Math.round((Number(item.saved||0)/Number(item.price))*100)):0;
-    const image=item.image?`<img class="product-image" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.outerHTML='<div class=\'image-placeholder\'>${escapeHTML(item.category)}</div>'">`:`<div class="image-placeholder">${escapeHTML(item.category)}</div>`;
-    return `<article class="product-card" style="animation-delay:${index*70}ms"><div class="product-image-wrap">${image}<span class="image-index">${String(index+1).padStart(2,'0')} / ${escapeHTML(item.category.toUpperCase())}</span></div><div class="product-info"><div class="product-meta"><span>THE NEXT ACQUISITION</span><span class="status-pill ${item.status}">${statusLabel(item.status)}</span></div><h3>${escapeHTML(item.name)}</h3><p class="product-description">${escapeHTML(item.description||'A future addition to your collection.')}</p><div class="product-bottom"><div><div class="price-label">TARGET PRICE</div><div class="product-price">${money(item.price)}</div>${item.status==='saving'?`<div class="progress-wrap"><div class="progress-label"><span>${money(item.saved||0)} saved</span><span>${progress}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div></div>`:''}</div><div class="product-actions">${item.url?`<a class="product-link" href="${escapeHTML(item.url)}" target="_blank" rel="noopener">VIEW ITEM ↗</a>`:''}<button class="product-action" data-edit="${escapeHTML(item.id)}">Edit</button><button class="product-action delete" data-delete="${escapeHTML(item.id)}" aria-label="Delete ${escapeHTML(item.name)}">Remove</button></div></div></div></article>`;
-  }).join('');
-}
-function openModal(item){$('productForm').reset();$('productId').value=item?.id||'';$('productName').value=item?.name||'';$('productPrice').value=item?.price??'';$('productCategory').value=item?.category||'Mobility';$('productImage').value=item?.image||'';$('productUrl').value=item?.url||'';$('productDescription').value=item?.description||'';$('productStatus').value=item?.status||'wanted';$('productSaved').value=item?.saved??0;$('modalTitle').innerHTML=(item?'Edit item':'Add an item')+'<span class="period">.</span>';$('saveButton').innerHTML=(item?'Save changes':'Save to collection')+' <span>↗</span>';$('modalBackdrop').classList.remove('hidden');document.body.style.overflow='hidden';setTimeout(()=>$('productName').focus(),80);}
-function closeModal(){$('modalBackdrop').classList.add('hidden');document.body.style.overflow='';}
-function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2300);}
-['addTop','addMain','emptyAdd'].forEach(id=>$(id).addEventListener('click',()=>openModal()));
-$('closeModal').addEventListener('click',closeModal);$('cancelModal').addEventListener('click',closeModal);
-$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
-$('productForm').addEventListener('submit',e=>{e.preventDefault();const id=$('productId').value||`item-${Date.now()}`;const existing=items.find(x=>x.id===id);const price=Number($('productPrice').value);const saved=Math.max(0,Number($('productSaved').value)||0);const item={id,name:$('productName').value.trim(),price,category:$('productCategory').value,image:$('productImage').value.trim(),url:$('productUrl').value.trim(),description:$('productDescription').value.trim(),status:$('productStatus').value,saved:Math.min(saved,price),featured:existing?.featured||false};if(existing)items=items.map(x=>x.id===id?item:x);else items.unshift(item);persist();render();closeModal();toast(existing?'Changes saved':'Added to your collection');});
-$('productList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');if(edit){const item=items.find(x=>x.id===edit.dataset.edit);if(item)openModal(item);}if(del){const item=items.find(x=>x.id===del.dataset.delete);if(item&&confirm(`Remove “${item.name}” from your collection?`)){items=items.filter(x=>x.id!==item.id);persist();render();toast('Item removed');}}});
-document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));render();}));
-$('sortSelect').addEventListener('change',render);
-render();
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+const host = document.getElementById('viewer');
+const loading = document.getElementById('loading');
+const fallback = document.getElementById('fallback');
+const scene = new THREE.Scene();
+scene.background = null;
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+camera.position.set(3.9, 2.45, 4.65);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+host.appendChild(renderer.domElement);
 
-// Installable app experience (Chrome / Android; iOS uses Share → Add to Home Screen).
-let deferredInstallPrompt = null;
-const installButton = document.getElementById('installButton');
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  installButton.hidden = false;
-});
-installButton?.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) {
-    toast(isIOSDevice ? 'Tap Share, then choose “Add to Home Screen”.' : 'Open your browser menu and choose “Install app” or “Add to Home screen”.');
-    return;
-  }
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  installButton.hidden = true;
-});
-window.addEventListener('appinstalled', () => {
-  installButton.hidden = true;
-  toast('UPNEXT is installed. Welcome in.');
-});
-const isIOSDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
-if (isIOSDevice && installButton) installButton.hidden = false;
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+scene.add(new THREE.HemisphereLight(0xcbd6d6, 0x17191a, 2.0));
+const key = new THREE.DirectionalLight(0xffffff, 3.2); key.position.set(3,5,4); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9eb7b5, 2.8); rim.position.set(-4,3,-3); scene.add(rim);
+const fill = new THREE.PointLight(0x8d9996, 32, 9); fill.position.set(-1,1.8,2); scene.add(fill);
+
+const scooter = new THREE.Group(); scene.add(scooter);
+const black = new THREE.MeshStandardMaterial({color:0x171a1b, metalness:.78, roughness:.3});
+const dark = new THREE.MeshStandardMaterial({color:0x080a0b, metalness:.2, roughness:.84});
+const rubber = new THREE.MeshStandardMaterial({color:0x090a0b, metalness:.02, roughness:.94});
+const alloy = new THREE.MeshStandardMaterial({color:0x707879, metalness:.88, roughness:.25});
+const accent = new THREE.MeshStandardMaterial({color:0xc2c5bd, metalness:.72, roughness:.24});
+const red = new THREE.MeshStandardMaterial({color:0x9e2522, emissive:0x4b0807, emissiveIntensity:.7, metalness:.2, roughness:.35});
+const lightMat = new THREE.MeshStandardMaterial({color:0xe9f1ed, emissive:0xc9e7df, emissiveIntensity:2.2});
+const floorMat = new THREE.MeshStandardMaterial({color:0x111515, metalness:.2, roughness:.7});
+
+function box(parent, size, pos, mat, bevel=0){
+  const geo = new THREE.BoxGeometry(...size);
+  const mesh = new THREE.Mesh(geo,mat); mesh.position.set(...pos); parent.add(mesh); return mesh;
 }
+function cylBetween(parent,a,b,r1,r2,mat,segments=24){
+  const va=new THREE.Vector3(...a), vb=new THREE.Vector3(...b), d=new THREE.Vector3().subVectors(vb,va);
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),segments),mat);
+  mesh.position.copy(va).add(vb).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); parent.add(mesh); return mesh;
+}
+function wheel(z){
+  const g=new THREE.Group(); g.position.set(0,.39,z); scooter.add(g);
+  const tire=new THREE.Mesh(new THREE.TorusGeometry(.315,.085,18,64),rubber); tire.rotation.y=Math.PI/2; g.add(tire);
+  const side1=new THREE.Mesh(new THREE.TorusGeometry(.235,.012,8,48),dark); side1.rotation.y=Math.PI/2; side1.position.x=.078; g.add(side1);
+  const side2=side1.clone(); side2.position.x=-.078; g.add(side2);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.135,48),alloy); rim.rotation.z=Math.PI/2; g.add(rim);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.15,32),black); hub.rotation.z=Math.PI/2; g.add(hub);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4; const spoke=box(g,[.018,.018,.34],[0,Math.sin(a)*.12,Math.cos(a)*.12],accent); spoke.rotation.x=-a;}
+  const disc=new THREE.Mesh(new THREE.TorusGeometry(.16,.008,6,48),accent); disc.rotation.y=Math.PI/2; disc.position.x=.091; g.add(disc);
+  return g;
+}
+// Wheels and tires
+const rear=wheel(-.94), front=wheel(1.02);
+// Deck and chassis
+box(scooter,[.34,.105,1.63],[0,.76,-.04],black);
+box(scooter,[.365,.025,1.5],[0,.823,-.06],dark);
+box(scooter,[.30,.018,1.36],[0,.842,-.06],new THREE.MeshStandardMaterial({color:0x242829,roughness:.92}));
+// Deck edge rails and rear swing arm
+cylBetween(scooter,[-.14,.66,-.83],[-.12,.42,-.94],.035,.035,alloy);
+cylBetween(scooter,[.14,.66,-.83],[.12,.42,-.94],.035,.035,black);
+box(scooter,[.28,.07,.28],[0,.67,-.89],black);
+// Rear fender
+const fender=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,10,40,Math.PI),dark); fender.position.set(0,.44,-.94); fender.rotation.y=Math.PI/2; fender.rotation.z=Math.PI; scooter.add(fender);
+box(scooter,[.12,.055,.10],[0,.69,-1.23],red);
+// Front fork, suspension and fender
+cylBetween(scooter,[-.095,.75,1.02],[-.095,.43,1.02],.035,.035,alloy);
+cylBetween(scooter,[.095,.75,1.02],[.095,.43,1.02],.035,.035,black);
+cylBetween(scooter,[0,.78,1.03],[0,.49,1.03],.09,.075,black);
+const frontFender=new THREE.Mesh(new THREE.TorusGeometry(.355,.032,10,40,Math.PI),black); frontFender.position.set(0,.43,1.02); frontFender.rotation.y=Math.PI/2; scooter.add(frontFender);
+// Main steering stem, slightly swept back
+cylBetween(scooter,[0,.79,.78],[0,2.02,.58],.065,.047,black,32);
+cylBetween(scooter,[0,.85,.77],[0,1.98,.59],.014,.014,alloy,16);
+// Folding joint and collars
+const joint=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.16,32),alloy); joint.position.set(0,.91,.76); joint.rotation.x=Math.PI/2; scooter.add(joint);
+const jointCap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.18,24),black); jointCap.position.set(.085,.91,.76); jointCap.rotation.z=Math.PI/2; scooter.add(jointCap);
+// Handlebar stem crown and wide curved handlebar
+cylBetween(scooter,[0,1.98,.59],[0,2.13,.59],.045,.04,black);
+cylBetween(scooter,[-.42,2.12,.59],[.42,2.12,.59],.035,.035,alloy,24);
+for(const side of [-1,1]){
+  const grip= new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.22,24),rubber); grip.rotation.z=Math.PI/2; grip.position.set(side*.48,2.12,.59); scooter.add(grip);
+  const end=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),black); end.position.set(side*.59,2.12,.59); scooter.add(end);
+}
+// Display console
+const display=box(scooter,[.19,.075,.13],[0,2.055,.66],dark); display.rotation.x=-.18;
+const screen=box(scooter,[.135,.009,.075],[0,2.097,.66],new THREE.MeshStandardMaterial({color:0x9ab8ad,emissive:0x42665b,emissiveIntensity:1.5,metalness:.1,roughness:.2})); screen.rotation.x=-.18;
+// Headlight and front details
+const lamp= new THREE.Mesh(new THREE.BoxGeometry(.14,.075,.045),lightMat); lamp.position.set(0,1.84,.56); scooter.add(lamp);
+const rearLight=new THREE.Mesh(new THREE.BoxGeometry(.13,.04,.035),red); rearLight.position.set(0,.72,-.92); scooter.add(rearLight);
+// Brake cables
+cylBetween(scooter,[-.28,2.12,.59],[-.20,1.92,.58],.009,.009,dark,10);
+cylBetween(scooter,[.28,2.12,.59],[.20,1.92,.58],.009,.009,dark,10);
+// Small side reflectors
+for(const z of [-.56,.42]){const r=box(scooter,[.012,.045,.09],[.176,.78,z],accent);}
+// Ground shadow disc and subtle floor
+const ground=new THREE.Mesh(new THREE.CircleGeometry(1.65,64),floorMat); ground.rotation.x=-Math.PI/2; ground.scale.set(1.25,1,1); ground.position.y=.018; ground.material.transparent=true; ground.material.opacity=.24; scene.add(ground);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.1,64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.48})); shadow.rotation.x=-Math.PI/2; shadow.scale.set(1.35,.48,1); shadow.position.set(0,.02,-.02); scene.add(shadow);
+
+// A subtle turntable presentation with direct touch/mouse orbit controls.
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0,1.05,0);
+controls.enableDamping=true; controls.dampingFactor=.055;
+controls.enablePan=false; controls.minDistance=3.0; controls.maxDistance=7.5;
+controls.minPolarAngle=.55; controls.maxPolarAngle=1.48;
+controls.autoRotate=true; controls.autoRotateSpeed=.65;
+controls.rotateSpeed=.62;
+const initialCamera=camera.position.clone();
+document.getElementById('resetView').addEventListener('click',()=>{camera.position.copy(initialCamera);controls.target.set(0,1.05,0);controls.autoRotate=true;controls.update();});
+controls.addEventListener('start',()=>{controls.autoRotate=false;});
+
+function resize(){const w=host.clientWidth,h=host.clientHeight; if(!w||!h)return; camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h,false);}
+const ro=new ResizeObserver(resize); ro.observe(host); resize();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);} animate();
+setTimeout(()=>loading.classList.add('done'),900);
+window.addEventListener('error',e=>{if(String(e.message||'').includes('module')||String(e.message||'').includes('fetch')){fallback.hidden=false;loading.classList.add('done');}});

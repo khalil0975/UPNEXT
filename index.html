@@ -1,109 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090a0b" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="UPNEXT" />
-  <meta name="description" content="UPNEXT — a considered collection of things worth looking forward to." />
-  <title>UPNEXT — Personal collection</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="description" content="UPNEXT — Ecoroad EC10, presented in 3D." />
+  <title>UPNEXT — ECOROAD EC10</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
 </head>
 <body>
-  <div class="noise"></div>
-  <header class="topbar">
-    <a class="wordmark" href="#top" aria-label="UPNEXT home">UPNEXT<span>®</span></a>
-    <nav class="topnav" aria-label="Main navigation">
-      <a class="nav-link active" href="#collection">Collection</a>
-      <a class="nav-link" href="#about">About</a>
-    </nav>
-    <button class="icon-button menu-button" id="menuButton" aria-label="Open menu"><span></span><span></span></button>
-    <div class="top-actions"><button class="install-button" id="installButton" hidden><span>↓</span> Install app</button><button class="add-button top-add" id="addTop"><span>＋</span> Add item</button></div>
-  </header>
+  <main class="showroom">
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="UPNEXT">UPNEXT<span>®</span></a>
+      <div class="edition">OBJECT No. 001 <i></i> MOBILITY</div>
+      <button class="install" id="installBtn" hidden>INSTALL APP <span>↗</span></button>
+    </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> UP NEXT / 001 <span class="eyebrow-year">— MOBILITY</span></div>
-        <h1>The next<br><em>ride.</em></h1>
-        <p class="hero-description"><strong class="hero-model">Ecoroad EC10</strong><br>A considered electric ride with a 750W motor, dual suspension and up to 56 km claimed range. The first object on your UPNEXT list.</p>
-        <div class="hero-product-cta"><span class="hero-price">€369,99 <small>EU listed price</small></span><a class="text-link" href="https://eu.ecoroad.com/nl/products/ec10-elektrische-scooter" target="_blank" rel="noopener">Discover EC10 <span>↗</span></a></div>
+    <section class="stage" aria-label="Interactieve 3D-presentatie van de Ecoroad EC10">
+      <div class="stage-meta"><span>ECOROAD</span><span>EC10 / BLACK</span></div>
+      <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+      <div id="viewer" class="viewer">
+        <div class="loading" id="loading"><span class="loader"></span><span>PREPARING OBJECT</span></div>
+        <div class="fallback" id="fallback" hidden>3D-viewer kon niet laden. Open UPNEXT met internetverbinding.</div>
       </div>
-      <div class="hero-art scooter-art" aria-label="Ecoroad EC10 electric scooter product presentation">
-        <div class="scooter-glow"></div>
-        <div class="scooter-art-top"><span>FEATURED OBJECT / 001</span><span>ECOROAD · 2026</span></div>
-        <img src="https://eu.ecoroad.com/cdn/shop/files/EC10.png?v=1790671687&width=2000" alt="Ecoroad EC10 zwarte elektrische step" fetchpriority="high" />
-        <div class="scooter-art-bottom"><span>EC10</span><span>BUILT FOR THE EVERYDAY.</span></div>
-      </div>
-      <div class="hero-bottom"><span>CURATED BY YOU</span><span class="scroll-cue">SCROLL TO DISCOVER <b>↓</b></span></div>
+      <div class="stage-bottom"><span class="drag-icon">↔</span><span>DRAG TO ROTATE</span><span class="stage-line"></span><span>360°</span></div>
+      <button class="reset-view" id="resetView" aria-label="Reset 3D-weergave" title="Reset view">↺</button>
     </section>
 
-    <section class="featured-specs" aria-label="Ecoroad EC10 highlights">
-      <div class="spec-intro"><span class="eyebrow-line"></span><span>THE DETAILS</span></div>
-      <div class="spec-item"><strong>750<span>W</span></strong><small>RATED MOTOR</small></div>
-      <div class="spec-item"><strong>56<span> KM</span></strong><small>CLAIMED MAX RANGE</small></div>
-      <div class="spec-item"><strong>40<span> KM/H</span></strong><small>CLAIMED TOP SPEED</small></div>
-      <div class="spec-item"><strong>10<span>″</span></strong><small>PNEUMATIC TYRES</small></div>
-    </section>
-
-    <section class="collection-section" id="collection">
-      <div class="section-heading">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> THE SHORTLIST</div><h2>Your collection<span class="period">.</span></h2></div>
-        <button class="add-button desktop-add" id="addMain"><span>＋</span> Add an item</button>
-      </div>
-      <div class="collection-toolbar">
-        <div class="collection-count"><span id="itemCount">03</span> OBJECTS IN VIEW</div>
-        <div class="filters" role="group" aria-label="Filter collection">
-          <button class="filter active" data-filter="all">All <span id="allCount">03</span></button>
-          <button class="filter" data-filter="wanted">On my list</button>
-          <button class="filter" data-filter="saving">Saving</button>
-          <button class="filter" data-filter="owned">Owned</button>
-        </div>
-        <select id="sortSelect" class="sort-select" aria-label="Sort collection"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select>
-      </div>
-      <div id="productList" class="product-list"></div>
-      <div id="emptyState" class="empty-state hidden"><div class="empty-mark">＋</div><h3>Make room for something.</h3><p>Your collection starts with one good find.</p><button class="add-button" id="emptyAdd">Add your first item <span>↗</span></button></div>
-    </section>
-
-    <section class="note-section" id="about">
-      <div class="note-number">A NOTE ON WANTING <span>— 001</span></div>
-      <div class="note-content"><h2>Less scrolling.<br><em>More intention.</em></h2><p>UPNEXT is your private space for the things you’re working towards. Keep the details, track the goal, and enjoy the anticipation.</p></div>
-      <div class="note-signature">UPNEXT<span>®</span></div>
-    </section>
+    <footer class="product-footer">
+      <div class="product-index">UPNEXT <span>/</span> 001</div>
+      <div class="product-name"><h1>ECOROAD <span>EC10</span></h1><p>THE NEXT RIDE.</p></div>
+      <div class="footer-mark">PERSONAL<br>COLLECTION</div>
+    </footer>
   </main>
-
-  <footer class="footer"><a class="wordmark" href="#top">UPNEXT<span>®</span></a><span>YOUR NEXT, ON YOUR TERMS.</span><span>© 2026</span></footer>
-
-  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR COLLECTION</div><h2 id="modalTitle">Add an item<span class="period">.</span></h2></div><button class="close-button" id="closeModal" aria-label="Close dialog">×</button></div>
-      <form id="productForm">
-        <input type="hidden" id="productId" />
-        <label class="field full"><span>PRODUCT NAME *</span><input id="productName" required maxlength="70" placeholder="e.g. Ecoroad EC10" /></label>
-        <div class="field-grid">
-          <label class="field"><span>PRICE (€) *</span><input id="productPrice" required type="number" min="0" step="0.01" placeholder="369.99" /></label>
-          <label class="field"><span>CATEGORY</span><select id="productCategory"><option>Mobility</option><option>Technology</option><option>Design</option><option>Fashion</option><option>Everyday</option><option>Other</option></select></label>
-        </div>
-        <label class="field full"><span>IMAGE URL</span><input id="productImage" type="url" placeholder="https://… (optional)" /></label>
-        <label class="field full"><span>PRODUCT LINK</span><input id="productUrl" type="url" placeholder="https://… (optional)" /></label>
-        <label class="field full"><span>WHY THIS ONE?</span><textarea id="productDescription" rows="3" maxlength="220" placeholder="A few words about what makes it worth wanting…"></textarea></label>
-        <div class="field-grid">
-          <label class="field"><span>STATUS</span><select id="productStatus"><option value="wanted">On my list</option><option value="saving">Saving</option><option value="owned">Owned</option></select></label>
-          <label class="field"><span>AMOUNT SAVED (€)</span><input id="productSaved" type="number" min="0" step="0.01" placeholder="0" value="0" /></label>
-        </div>
-        <div class="form-actions"><button type="button" class="cancel-button" id="cancelModal">Cancel</button><button type="submit" class="submit-button" id="saveButton">Save to collection <span>↗</span></button></div>
-      </form>
-    </section>
-  </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    let installPrompt;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; const b=document.getElementById('installBtn'); b.hidden=false; b.addEventListener('click', async()=>{installPrompt.prompt(); await installPrompt.userChoice; installPrompt=null; b.hidden=true;},{once:true}); });
+  </script>
 </body>
 </html>
